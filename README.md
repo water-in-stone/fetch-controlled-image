@@ -191,13 +191,94 @@ npm run test:coverage
 
 ## Playground
 
-项目包含一个 Playground 用于演示和对比图片加载效果：
+项目包含一个 Playground 用于演示和对比 `FetchControlledImage` 与原生 `<img>` 标签在大量并发图片加载场景下的表现差异。
+
+### 环境要求
+
+| 依赖    | 最低版本 | 说明                           |
+| ------- | -------- | ------------------------------ |
+| Node.js | >= 16    | 运行前端开发服务器             |
+| pnpm    | >= 8     | 包管理器                       |
+| Rust    | stable   | 编译 image-server（基于 axum） |
+
+### 安装 Rust 环境
+
+Playground 的图片服务器使用 Rust 编写（基于 [axum](https://github.com/tokio-rs/axum) 框架），需要先安装 Rust 工具链：
+
+**macOS / Linux：**
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+安装完成后，重新加载环境变量：
+
+```bash
+source "$HOME/.cargo/env"
+```
+
+**Windows：**
+
+从 [https://rustup.rs](https://rustup.rs) 下载并运行 `rustup-init.exe`。
+
+**验证安装：**
+
+```bash
+rustc --version
+cargo --version
+```
+
+> 更多信息请参考 Rust 官方安装文档：https://www.rust-lang.org/tools/install
+
+### 启动流程
+
+Playground 提供了一键启动脚本 `playground/scripts/dev.mjs`，会自动编排以下流程：
+
+```
+第一步：清理残留进程（避免端口冲突）
+  │
+  ▼
+第二步：启动 image-server（cargo run，监听 http://127.0.0.1:3456）
+  │  等待 2 秒
+  ▼
+第三步：启动 Vite 开发服务器（http://localhost:5173）
+  │  等待 2 秒
+  ▼
+第四步：自动打开浏览器
+```
+
+**一键启动（推荐）：**
 
 ```bash
 cd playground
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
+
+该命令会同时启动 Rust 图片服务器和 Vite 前端开发服务器，按 `Ctrl+C` 退出时会自动清理所有子进程。
+
+**手动分步启动：**
+
+如果需要分别控制两个服务，可以手动启动：
+
+```bash
+# 终端 1：启动图片服务器
+cd playground/image-server
+cargo run
+# 服务启动后监听 http://127.0.0.1:3456
+
+# 终端 2：启动前端
+cd playground
+pnpm install
+pnpm run dev:vite
+```
+
+### 说明
+
+- 图片服务器从 `playground/image-server/images/` 目录提供 100 张预下载的 300×200 JPEG 图片
+- 每个请求固定延迟 200ms，模拟真实网络环境
+- 响应禁用缓存（`cache-control: no-store`），确保每次测试都真正发起请求
+- 详见 [playground/image-server/README.md](playground/image-server/README.md)
 
 ## License
 

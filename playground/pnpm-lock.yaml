@@ -8,9 +8,6 @@ importers:
 
   .:
     dependencies:
-      fetch-controlled-image:
-        specifier: file:..
-        version: file:..(react@18.3.1)
       react:
         specifier: ^18.2.0
         version: 18.3.1
@@ -472,11 +469,6 @@ packages:
   escalade@3.2.0:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
     engines: {node: '>=6'}
-
-  fetch-controlled-image@file:..:
-    resolution: {directory: .., type: directory}
-    peerDependencies:
-      react: '>=16.8.0'
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -973,10 +965,6 @@ snapshots:
       '@esbuild/win32-x64': 0.21.5
 
   escalade@3.2.0: {}
-
-  fetch-controlled-image@file:..(react@18.3.1):
-    dependencies:
-      react: 18.3.1
 
   fsevents@2.3.3:
     optional: true

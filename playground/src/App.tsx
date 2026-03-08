@@ -1,16 +1,12 @@
 import { useState, useEffect } from "react";
-import { FetchControlledImage } from "fetch-controlled-image";
+import { FetchControlledImage } from "../../index";
 
 // 使用 picsum.photos 作为测试图片源
 const getImageUrl = (id: number, width = 300, height = 200) =>
   `https://picsum.photos/id/${id}/${width}/${height}`;
 
-// 模拟慢速图片 URL（延迟加载）
-const getSlowImageUrl = (id: number, width = 300, height = 200, delay = 2000) =>
-  `https://picsum.photos/id/${id}/${width}/${height}?delay=${delay}`;
-
-// 图片 ID 列表：从 5 开始，每次递增 5，共 96 个，置于组件外保持不变
-const imageIds = Array.from({ length: 96 }, (_, i) => (i + 1) * 5);
+// 图片 ID 列表：共 96 个，置于组件外保持不变
+const imageIds = Array.from({ length: 96 }, (_, i) => (i + 1) * 3);
 
 // 占位图
 const FALLBACK_IMAGE =
@@ -30,7 +26,7 @@ function App() {
   const [startTime, setStartTime] = useState<number>(0);
   const [testKey, setTestKey] = useState(0);
 
-  const handleLoad = (id: number) => {
+  const handleLoad = (id: string) => {
     const now = Date.now();
     setLoadTimes(prev => ({
       ...prev,
@@ -153,19 +149,20 @@ function App() {
             {Array.from({ length: imageCount }, (_, i) => {
               const imageId = imageIds[i % imageIds.length];
               const imageUrl = getImageUrl(imageId, 300, 200);
+              const key = imageId + "_" + i;
 
               if (useControlled) {
                 return (
-                  <div key={imageId + i} className="image-item">
+                  <div key={key} className="image-item">
                     <FetchControlledImage
                       src={imageUrl}
                       fallback={FALLBACK_IMAGE}
                       alt={`测试图片 ${imageId}`}
-                      onLoad={() => handleLoad(imageId + i)}
+                      onLoad={() => handleLoad(key)}
                     />
-                    {loadTimes[imageId + i] && (
+                    {loadTimes[key] && (
                       <div className="load-time">
-                        {loadTimes[imageId + i]}ms
+                        {loadTimes[key]}ms
                       </div>
                     )}
                   </div>
@@ -173,17 +170,17 @@ function App() {
               }
 
               return (
-                <div key={imageId + i} className="image-item">
+                <div key={key} className="image-item">
                   <img
                     src={imageUrl}
                     alt={`测试图片 ${imageId}`}
-                    onLoad={() => handleLoad(imageId + i)}
+                    onLoad={() => handleLoad(key)}
                     onError={e => {
                       (e.target as HTMLImageElement).src = FALLBACK_IMAGE;
                     }}
                   />
-                  {loadTimes[imageId + i] && (
-                    <div className="load-time">{loadTimes[imageId + i]}ms</div>
+                  {loadTimes[key] && (
+                    <div className="load-time">{loadTimes[key]}ms</div>
                   )}
                 </div>
               );

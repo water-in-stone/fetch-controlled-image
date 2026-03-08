@@ -4,6 +4,9 @@ node_modules/
 # Build output
 dist/
 
+# Rust build output
+playground/image-server/target/
+
 # IDE
 .idea/
 .vscode/
@@ -31,3 +34,5 @@ coverage/
 
 # Other
 .qoder/
+.pnpm-store
+.claude

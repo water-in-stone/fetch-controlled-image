@@ -1,5 +1,6 @@
 import React, {
   useEffect,
+  useRef,
   useState,
   ComponentType,
   ImgHTMLAttributes,
@@ -54,6 +55,8 @@ export const FetchControlledImage: React.FC<FetchControlledImageProps> = ({
   ...imgProps
 }) => {
   const [displaySrc, setDisplaySrc] = useState<string | undefined>(fallback);
+  // 记录已成功加载并触发过 onLoad 的 src，用于防止 StrictMode 双重调用导致的重复计数
+  const loadedSrcRef = useRef<string | undefined>();
 
   useEffect(() => {
     // 每次依赖更新时，先重置 displaySrc 为 fallback
@@ -68,6 +71,8 @@ export const FetchControlledImage: React.FC<FetchControlledImageProps> = ({
     // 创建新的 AbortController
     const abortController = new AbortController();
     let objectUrl: string | undefined;
+    // 标记当前 effect 实例是否仍然有效（用于防止 StrictMode 双重调用时 onLoad 重复触发）
+    let isActive = true;
 
     // 完整的图片加载函数
     const loadImage = async () => {
@@ -114,7 +119,12 @@ export const FetchControlledImage: React.FC<FetchControlledImageProps> = ({
         // 创建 object URL
         objectUrl = URL.createObjectURL(blob);
         setDisplaySrc(objectUrl);
-        onLoad?.();
+        // 只有当前 effect 实例仍有效，且该 src 尚未触发过 onLoad 时才调用
+        // loadedSrcRef 跨 effect 实例共享，防止 StrictMode 双重调用导致重复计数
+        if (isActive && loadedSrcRef.current !== src) {
+          loadedSrcRef.current = src;
+          onLoad?.();
+        }
       } catch (error) {
         // 检查是否为中止错误（组件卸载导致）
         if (error instanceof Error && error.name === "AbortError") {
@@ -171,12 +181,13 @@ export const FetchControlledImage: React.FC<FetchControlledImageProps> = ({
 
     // 清理函数
     return () => {
+      isActive = false;
       abortController.abort();
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [src, fallback, onLoad]);
+  }, [src, fallback]);
 
   return <Component {...imgProps} src={displaySrc} alt={alt} />;
 };

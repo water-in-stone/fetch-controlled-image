@@ -4,14 +4,14 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "vite",
+        "dev": "node scripts/dev.mjs",
+        "dev:vite": "vite",
         "build": "tsc && vite build",
         "preview": "vite preview"
     },
     "dependencies": {
         "react": "^18.2.0",
-        "react-dom": "^18.2.0",
-        "fetch-controlled-image": "file:.."
+        "react-dom": "^18.2.0"
     },
     "devDependencies": {
         "@types/react": "^18.2.55",
