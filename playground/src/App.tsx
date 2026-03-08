@@ -9,12 +9,15 @@ const getImageUrl = (id: number, width = 300, height = 200) =>
 const getSlowImageUrl = (id: number, width = 300, height = 200, delay = 2000) =>
   `https://picsum.photos/id/${id}/${width}/${height}?delay=${delay}`;
 
+// 图片 ID 列表：从 5 开始，每次递增 5，共 96 个，置于组件外保持不变
+const imageIds = Array.from({ length: 96 }, (_, i) => (i + 1) * 5);
+
 // 占位图
 const FALLBACK_IMAGE =
   "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZTBlMGUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkZhbGxiYWNrPC90ZXh0Pjwvc3ZnPg==";
 
 function App() {
-  const [imageCount, setImageCount] = useState(12);
+  const [imageCount, setImageCount] = useState(24);
   const [useControlled, setUseControlled] = useState(true);
   const [loadTimes, setLoadTimes] = useState<Record<string, number>>({});
   const [loadedCount, setLoadedCount] = useState<{
@@ -25,10 +28,7 @@ function App() {
     native: 0,
   });
   const [startTime, setStartTime] = useState<number>(0);
-
-  const imageIds = [
-    10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160,
-  ];
+  const [testKey, setTestKey] = useState(0);
 
   const handleLoad = (id: number) => {
     const now = Date.now();
@@ -47,6 +47,7 @@ function App() {
     setLoadTimes({});
     setLoadedCount({ controlled: 0, native: 0 });
     setStartTime(Date.now());
+    setTestKey(k => k + 1);
   };
 
   useEffect(() => {
@@ -92,10 +93,9 @@ function App() {
               resetTest();
             }}
           >
-            <option value={6}>6 张</option>
-            <option value={12}>12 张</option>
             <option value={24}>24 张</option>
             <option value={48}>48 张</option>
+            <option value={96}>96 张</option>
           </select>
         </div>
 
@@ -124,10 +124,32 @@ function App() {
         </div>
       </div>
 
+      <div className="info-section">
+        <h3>测试说明</h3>
+        <ul>
+          <li>
+            <strong>FetchControlledImage 模式：</strong>
+            使用 fetch + AbortController 控制图片加载，绕过浏览器并发请求限制
+          </li>
+          <li>
+            <strong>原生 img 模式：</strong>
+            使用标准 &lt;img&gt; 标签，受浏览器同域并发限制（通常 6 个）
+          </li>
+          <li>
+            <strong>加载时间：</strong>
+            显示从页面开始到图片加载完成的毫秒数
+          </li>
+          <li>
+            <strong>建议测试：</strong>
+            尝试加载 24 或 48 张图片，观察两种模式的加载顺序和时间差异
+          </li>
+        </ul>
+      </div>
+
       <div className="comparison">
         <div className="comparison-section">
           <h2>{useControlled ? "FetchControlledImage" : "原生 img 标签"}</h2>
-          <div className="image-grid">
+          <div key={testKey} className="image-grid">
             {Array.from({ length: imageCount }, (_, i) => {
               const imageId = imageIds[i % imageIds.length];
               const imageUrl = getImageUrl(imageId, 300, 200);
@@ -168,28 +190,6 @@ function App() {
             })}
           </div>
         </div>
-      </div>
-
-      <div className="info-section">
-        <h3>测试说明</h3>
-        <ul>
-          <li>
-            <strong>FetchControlledImage 模式：</strong>
-            使用 fetch + AbortController 控制图片加载，绕过浏览器并发请求限制
-          </li>
-          <li>
-            <strong>原生 img 模式：</strong>
-            使用标准 &lt;img&gt; 标签，受浏览器同域并发限制（通常 6 个）
-          </li>
-          <li>
-            <strong>加载时间：</strong>
-            显示从页面开始到图片加载完成的毫秒数
-          </li>
-          <li>
-            <strong>建议测试：</strong>
-            尝试加载 24 或 48 张图片，观察两种模式的加载顺序和时间差异
-          </li>
-        </ul>
       </div>
     </div>
   );
