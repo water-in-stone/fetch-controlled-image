@@ -34,7 +34,7 @@
         "cors",
         "fallback"
     ],
-    "author": "",
+    "author": "water-in-stone <wang645788@gmail.com>",
     "license": "MIT",
     "peerDependencies": {
         "react": ">=16.8.0"
@@ -53,10 +53,10 @@
     },
     "repository": {
         "type": "git",
-        "url": ""
+        "url": "https://github.com/water-in-stone/fetch-controlled-image.git"
     },
     "bugs": {
-        "url": ""
+        "url": "https://github.com/water-in-stone/fetch-controlled-image/issues"
     },
-    "homepage": ""
+    "homepage": "https://github.com/water-in-stone/fetch-controlled-image#readme"
 }
